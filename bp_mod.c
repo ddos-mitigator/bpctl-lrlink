@@ -6484,6 +6484,20 @@ int bp_get_bypass_wd(bpctl_dev_t *pbpctl_dev, int *timeout)
     return ret;
 }
 
+int bp_get_wd_expire_time(bpctl_dev_t *pbpctl_dev, int *time_left) {
+    if (!pbpctl_dev || !time_left) {
+        return BP_NOT_CAP;
+    }
+
+    if ((pbpctl_dev->func==0) || (pbpctl_dev->func==2)) {
+        if (pbpctl_dev->wdt_status != WDT_STATUS_UNKNOWN) {
+            *time_left = wdt_time_left(pbpctl_dev);
+            return 0;
+        }
+    }
+    return BP_NOT_CAP;
+}
+
 /****************End LR-Link bp_set_bypass_wd function************/
 
 /****************Start LR-Link bp_reset_bypass_wd function************/
@@ -10070,7 +10084,11 @@ static long device_ioctl(struct file *file, /* ditto */
         break;
 
     case IOCTL_TX_MSG(GET_WD_EXPIRE_TIME) :
-        bpctl_cmd.status= get_wd_expire_time_fn(pbpctl_dev, (int *)&(bpctl_cmd.data[0]));
+        if(bpctl_dev_arr[dev_idx].lr_bp8599) {
+            bpctl_cmd.status= bp_get_wd_expire_time(pbpctl_dev, (int *)&(bpctl_cmd.data[0]));
+        } else {
+            bpctl_cmd.status= get_wd_expire_time_fn(pbpctl_dev, (int *)&(bpctl_cmd.data[0]));
+        }
         break;
 
     case IOCTL_TX_MSG(RESET_BYPASS_WD_TIMER) :
