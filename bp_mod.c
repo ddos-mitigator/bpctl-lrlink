@@ -5009,9 +5009,11 @@ void bypass_caps_init (bpctl_dev_t *pbpctl_dev){
             default: { 
                     if ((bypass_sign_check(pbpctl_dev))!=1) {
                         if(pbpctl_dev->subdevice != 0x8030){
-                            pbpctl_dev->bp_caps=0;
-				   //printk("pbpctl_dev->bp_caps=0 \n");
+#ifdef NO_LR_LINK_NIC
+							pbpctl_dev->bp_caps=0;
+				            //printk("pbpctl_dev->bp_caps=0 \n");
                             return;
+#endif
                         }
                         
                     }
@@ -5397,6 +5399,40 @@ int set_bypass_fn (bpctl_dev_t *pbpctl_dev, int bypass_mode){
 
 /**********************LR Function Series***************************/
 
+static bpctl_dev_t *x710_find_master(bpctl_dev_t *pbp_dev)
+{
+    int i;
+
+    if(!pbp_dev){
+        return NULL;
+    }
+
+    if(pbp_dev->func == 0){
+        return pbp_dev->mem_map ? pbp_dev : NULL;
+    }
+    
+    for (i = 0; i < device_num; i++)
+    {
+        if(!bpctl_dev_arr[i].pdev){
+            continue;
+        }
+        if(bpctl_dev_arr[i].bus         == pbp_dev->bus     &&
+           bpctl_dev_arr[i].slot        == pbp_dev->slot    &&
+           bpctl_dev_arr[i].func        == 0                &&
+           bpctl_dev_arr[i].device      == pbp_dev->device  &&
+           bpctl_dev_arr[i].lr_bp8599                       &&
+           bpctl_dev_arr[i].mem_map){
+            return &bpctl_dev_arr[i];
+        }
+    }
+
+    printk_once(KERN_WARNING
+        "bpctl_mod: x710 master not found "
+        "(bus=%u slot=%u func=%u) - skip GPIO op\n",
+        pbp_dev->bus,pbp_dev->slot,pbp_dev->func);
+    return NULL;
+}
+
 /****************Start LR-Link bp_set_bypass_fn function************/
 //gpio_0 : sda
 //gpio_1 : scl
@@ -5420,7 +5456,10 @@ int x710_gpio_set_scl_clear_sda(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
         //CLEAR sda(gpio_2)
         writel(0x3f00030, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL2));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -5452,7 +5491,11 @@ int x710_gpio_clear_scl(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
+        
         //clear scl(gpio_3)
         writel(0x3f00030, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL3));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -5486,7 +5529,10 @@ int x710_gpio_set_sda_scl(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
         //set sda(gpio_2)
         writel(0x3f00030, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL2));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -5691,7 +5737,10 @@ int x710_gpio_clear_sda_scl(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
         //set sda(gpio_2)
         writel(0x3f00030, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL2));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -5989,7 +6038,10 @@ int x710_gpio_set_scl(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
         //set scl(gpio_3)
         writel(0x3f00030, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL3));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -6013,7 +6065,10 @@ int x710_gpio_sda_input(bpctl_dev_t* pbp_dev)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            return BP_NOT_CAP;
+        }
         //set sda input(gpio_2)
         writel(0x3f00020, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL2));
         readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);//flush write op
@@ -6038,7 +6093,11 @@ int x710_gpio_get_sda(bpctl_dev_t* pbp_dev,int *sda_stat)
         ret = 0;
     }
     else if (pbp_dev->func==2){
-        pbp_dev_master = &(bpctl_dev_arr[0]);
+        pbp_dev_master = x710_find_master(pbp_dev);
+        if(!pbp_dev_master){
+            *sda_stat = 0;
+            return BP_NOT_CAP;
+        }
         //set sda input(gpio_2)
         //writel(0x3f00020, (void *)((pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_CTL2));
         reg_data = readl((void *)(pbp_dev_master->mem_map) + REG_X710_GLGEN_GPIO_STAT);
@@ -11332,7 +11391,30 @@ static int v2_bypass_init_module(void)
         bpctl_dev_arr[idx_dev].pdev=pdev1;
 
         bpctl_dev_arr[idx_dev].name=tx_ctl_pci_tbl[idx].bp_name;
-        bpctl_dev_arr[idx_dev].desc=dev_desc[tx_ctl_pci_tbl[idx].index].name;
+
+        {
+            unsigned int desc_idx = tx_ctl_pci_tbl[idx].index;
+            const char  *desc_str = NULL;
+
+            if(desc_idx < ARRAY_SIZE(dev_desc)){
+                desc_str = dev_desc[desc_idx].name;
+            }
+
+            if(!desc_str){
+                printk_once(KERN_WARNING
+                        "bpctl_mod: dev_desc[%u] missing for %s "
+                        "(vendor=0x%04x device=0x%04x subv=0x%04x subd=0x%04x)\n",
+                        desc_idx,
+                        tx_ctl_pci_tbl[idx].bp_name,
+                        tx_ctl_pci_tbl[idx].vendor,
+                        tx_ctl_pci_tbl[idx].device,
+                        tx_ctl_pci_tbl[idx].subvendor,
+                        tx_ctl_pci_tbl[idx].subdevice);
+                desc_str = tx_ctl_pci_tbl[idx].bp_name;
+            }
+            bpctl_dev_arr[idx_dev].desc = desc_str;
+        }
+
         bpctl_dev_arr[idx_dev].device=tx_ctl_pci_tbl[idx].device;
         bpctl_dev_arr[idx_dev].vendor=tx_ctl_pci_tbl[idx].vendor;
         bpctl_dev_arr[idx_dev].subdevice=tx_ctl_pci_tbl[idx].subdevice;
@@ -11406,9 +11488,7 @@ static int v2_bypass_init_module(void)
         }
 
         if (bpctl_dev_arr[idx_dev].bp_10g9) {
-            unsigned int ctrl= 0;
-
-				
+                unsigned int ctrl= 0;
 				ctrl = BP10G_READ_REG(&bpctl_dev_arr[idx_dev], DCA_ID);
 
 				bpctl_dev_arr[idx_dev].func_p = ctrl & 0x7;
