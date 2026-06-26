@@ -328,8 +328,8 @@ static int bp_get_dev_idx_bsf(struct net_device *dev, int *index)
 	else
 		return -EOPNOTSUPP;
 
-	if (!drvinfo.bus_info)
-		return -ENODATA;
+//	if (!drvinfo.bus_info)
+//		return -ENODATA;
 	if (!strcmp(drvinfo.bus_info, "N/A"))
 		return -ENODATA;
 
@@ -6765,7 +6765,7 @@ int get_bypass_pwoff_fn(bpctl_dev_t *pbpctl_dev){
 
 int set_bypass_pwup_fn(bpctl_dev_t *pbpctl_dev, int bypass_mode){
     int ret=0;
-	int count = 0;
+//	int count = 0;
 
     if (!pbpctl_dev) {
 		return -1;
@@ -11315,8 +11315,8 @@ static int bp_get_net_device_bsf(struct net_device* dev, int* pbus, int* pslot, 
     else
         return -1;
 
-    if (!drvinfo.bus_info)
-        return -1;
+//    if (!drvinfo.bus_info)
+//        return -1;
 
     if (!strcmp(drvinfo.bus_info, "N/A"))return -1;
 
@@ -11445,7 +11445,7 @@ static int v2_bypass_init_module(void)
                         tx_ctl_pci_tbl[idx].subdevice);
                 desc_str = tx_ctl_pci_tbl[idx].bp_name;
             }
-            bpctl_dev_arr[idx_dev].desc = desc_str;
+            bpctl_dev_arr[idx_dev].desc = (char *)desc_str;
         }
 
         bpctl_dev_arr[idx_dev].device=tx_ctl_pci_tbl[idx].device;
@@ -11667,13 +11667,13 @@ static int v2_bypass_init_module(void)
                     // ctrl = BP40G_RD_REG(&bpctl_dev_arr[idx_dev], PF_FUNC_RID);
                     if(bpctl_dev_arr[idx_dev].lr_bp8599 || bpctl_dev_arr[idx_dev].bp_sp1000_2s){
                         if((bpctl_dev_arr[idx_dev].lr_bp8599)&&(bpctl_dev_arr[idx_dev].func==0 || bpctl_dev_arr[idx_dev].func==2)){
-                            unsigned int ctrl_bp8599 = BP8599_RD_REG(&bpctl_dev_arr[idx_dev]);
+//                            unsigned int ctrl_bp8599 = BP8599_RD_REG(&bpctl_dev_arr[idx_dev]);
                             //printk("readl 0x0008817C value: %d", ctrl_bp8599);
 			                bp_read_reg(&bpctl_dev_arr[idx_dev], STATUS_REG_ADDR);
                             continue;
                         } 
                         if((bpctl_dev_arr[idx_dev].bp_sp1000_2s)&&(bpctl_dev_arr[idx_dev].func==0 || bpctl_dev_arr[idx_dev].func==2)){
-                            unsigned int ctrl_bpsp1000 = BPSP10002S_RD_REG(&bpctl_dev_arr[idx_dev], DR);
+//                            unsigned int ctrl_bpsp1000 = BPSP10002S_RD_REG(&bpctl_dev_arr[idx_dev], DR);
                             //printk("MJ readl 0x14804 value: %x \n", ctrl_bpsp1000);
                             bpsp10002s_read_reg(&bpctl_dev_arr[idx_dev], STATUS_REG_ADDR);
                             bypass_caps_init(&bpctl_dev_arr[idx_dev]);
@@ -12798,7 +12798,9 @@ get_disc_change_pfs (char *page, char **start, off_t off, int count,
 
 
 
+#ifndef isdigit
     #define isdigit(c) (c >= '0' && c <= '9')
+#endif
 __inline static int atoi( char **s) 
 {
     int i = 0;

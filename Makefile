@@ -28,8 +28,7 @@ PRDPATH_UTIL=/bin
 TARGET_UTIL=bpctl_util
 OBJS_UTIL = bp_util.o
 
-ccflags-y += -Wall -Wpointer-arith -Wno-unused
-KBUILD_CFLAGS += -w
+KBUILD_CFLAGS += -Wno-missing-declarations -Wno-missing-prototypes
 
 ifneq ($(KERNELRELEASE),)
 # kbuild part of makefile
