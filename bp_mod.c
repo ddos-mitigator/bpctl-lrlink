@@ -9943,7 +9943,11 @@ static long device_ioctl(struct file *file, /* ditto */
             for (idx_dev = 0; ((idx_dev<device_num)&&(bpctl_dev_arr[idx_dev].pdev!=NULL));
 				 idx_dev++) {
 				if (is_bypass_fn(&bpctl_dev_arr[idx_dev])) {
-					reset_bypass_wd_timer_fn(&bpctl_dev_arr[idx_dev]);
+	                if (bpctl_dev_arr[idx_dev].lr_bp8599){
+	                    bp_reset_bypass_wd(&bpctl_dev_arr[idx_dev]);
+	                } else {
+	                    reset_bypass_wd_timer_fn(&bpctl_dev_arr[idx_dev]);
+	                }
 				}
 			}
 			bpctl_cmd.status=1;
