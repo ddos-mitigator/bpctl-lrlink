@@ -11670,34 +11670,30 @@ static int v2_bypass_init_module(void)
 //                            unsigned int ctrl_bp8599 = BP8599_RD_REG(&bpctl_dev_arr[idx_dev]);
                             //printk("readl 0x0008817C value: %d", ctrl_bp8599);
 			                bp_read_reg(&bpctl_dev_arr[idx_dev], STATUS_REG_ADDR);
-                            continue;
-                        } 
-                        if((bpctl_dev_arr[idx_dev].bp_sp1000_2s)&&(bpctl_dev_arr[idx_dev].func==0 || bpctl_dev_arr[idx_dev].func==2)){
+                        } else if((bpctl_dev_arr[idx_dev].bp_sp1000_2s)&&(bpctl_dev_arr[idx_dev].func==0 || bpctl_dev_arr[idx_dev].func==2)){
 //                            unsigned int ctrl_bpsp1000 = BPSP10002S_RD_REG(&bpctl_dev_arr[idx_dev], DR);
                             //printk("MJ readl 0x14804 value: %x \n", ctrl_bpsp1000);
                             bpsp10002s_read_reg(&bpctl_dev_arr[idx_dev], STATUS_REG_ADDR);
                             bypass_caps_init(&bpctl_dev_arr[idx_dev]);
-                            continue;
                         }
-                        continue;
                     } else {
                         ctrl = BP40G_RD_REG(&bpctl_dev_arr[idx_dev], PF_FUNC_RID);
-                    }
 
-                    bpctl_dev_arr[idx_dev].func_p = ctrl & 0x7;
-                    bpctl_dev_arr[idx_dev].slot_p = (ctrl >> 3) & 0x1f; // 从ctrl中提取不同的位域信息，存储在设备结构体的 func_p、slot_p 和 bus_p 成员中
-                    bpctl_dev_arr[idx_dev].bus_p = (ctrl >> 8) & 0xff;
-			        pbpctl_dev_c = get_status40_port_fn(&bpctl_dev_arr[idx_dev]);
+                        bpctl_dev_arr[idx_dev].func_p = ctrl & 0x7;
+                        bpctl_dev_arr[idx_dev].slot_p = (ctrl >> 3) & 0x1f; // 从ctrl中提取不同的位域信息，存储在设备结构体的 func_p、slot_p 和 bus_p 成员中
+                        bpctl_dev_arr[idx_dev].bus_p = (ctrl >> 8) & 0xff;
+                        pbpctl_dev_c = get_status40_port_fn(&bpctl_dev_arr[idx_dev]);
 
-                    if  ((bpctl_dev_arr[idx_dev].func_p!=0)&&(pbpctl_dev_c)) {
+                        if  ((bpctl_dev_arr[idx_dev].func_p!=0)&&(pbpctl_dev_c)) {
 
-                        if(pbpctl_dev_c->bp_40g) {
-                            bpctl_dev_arr[idx_dev].bp_40g=1;
-                            bpctl_dev_arr[idx_dev].desc=pbpctl_dev_c->desc; 
-                            bpctl_dev_arr[idx_dev].name=pbpctl_dev_c->name;
+                            if(pbpctl_dev_c->bp_40g) {
+                                bpctl_dev_arr[idx_dev].bp_40g=1;
+                                bpctl_dev_arr[idx_dev].desc=pbpctl_dev_c->desc;
+                                bpctl_dev_arr[idx_dev].name=pbpctl_dev_c->name;
+                            }
                         }
+                        // printk("MJ BP8599_RD_REG: %o \n", bpctl_dev_arr[idx_dev].func_p);
                     }
-                    // printk("MJ BP8599_RD_REG: %o \n", bpctl_dev_arr[idx_dev].func_p);
                 }
 
                 
@@ -11741,20 +11737,23 @@ static int v2_bypass_init_module(void)
                 //bpctl_dev_arr[idx_dev].bp_fw_ver=0xa8;
                 printk("firmware version: 0x%x\n",bpctl_dev_arr[idx_dev].bp_fw_ver);
             }
-            bpctl_dev_arr[idx_dev].wdt_status=WDT_STATUS_UNKNOWN;
-            bpctl_dev_arr[idx_dev].reset_time=0;
-            atomic_set(&bpctl_dev_arr[idx_dev].wdt_busy,0);
-            bpctl_dev_arr[idx_dev].bp_status_un=1;
 
+            if (bpctl_dev_arr[idx_dev].lr_bp8599 || bpctl_dev_arr[idx_dev].bp_sp1000_2s) {
+                // DO NOTHING
+            } else {
+                bpctl_dev_arr[idx_dev].wdt_status=WDT_STATUS_UNKNOWN;
+                bpctl_dev_arr[idx_dev].reset_time=0;
+                atomic_set(&bpctl_dev_arr[idx_dev].wdt_busy,0);
+                bpctl_dev_arr[idx_dev].bp_status_un=1;
 
-
-            bypass_caps_init(&bpctl_dev_arr[idx_dev]);
-		//printk("ext version: 0x%x\n",bpctl_dev_arr[idx_dev].bp_ext_ver);
-			get_tpl_fn(&bpctl_dev_arr[idx_dev]);
-            init_bypass_wd_auto(&bpctl_dev_arr[idx_dev]);
-            init_bypass_tpl_auto(&bpctl_dev_arr[idx_dev]);
-            if (NOKIA_SERIES(bpctl_dev_arr[idx_dev].subdevice))
-                reset_cont(&bpctl_dev_arr[idx_dev]);
+                bypass_caps_init(&bpctl_dev_arr[idx_dev]);
+            //printk("ext version: 0x%x\n",bpctl_dev_arr[idx_dev].bp_ext_ver);
+                get_tpl_fn(&bpctl_dev_arr[idx_dev]);
+                init_bypass_wd_auto(&bpctl_dev_arr[idx_dev]);
+                init_bypass_tpl_auto(&bpctl_dev_arr[idx_dev]);
+                if (NOKIA_SERIES(bpctl_dev_arr[idx_dev].subdevice))
+                    reset_cont(&bpctl_dev_arr[idx_dev]);
+            }
         }
 }
 
