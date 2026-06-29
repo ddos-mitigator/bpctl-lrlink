@@ -1,7 +1,11 @@
                  Release Notes
        LR-Link Linux Bypass-SD Control Utility
-		Version 5.2.0.42
-		  14/12/2020
+		Version 5.2.0.43
+		  29/06/2026
+
+v5.2.0.43
+- MITIGATOR fixes
+
 v5.2.0.42
 - Added support for kernel 5.8.10
                   
